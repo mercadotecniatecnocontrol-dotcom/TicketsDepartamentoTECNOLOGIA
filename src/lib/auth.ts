@@ -22,7 +22,7 @@ export const USERS: UserAccount[] = [
     email: "kevin@tecnocontrol.com.mx",
     role: "admin",
     cargo: "Desarrollador de Software",
-    allowedPasswords: ["Desarrollador@@2026."],
+    allowedPasswords: ["Desarrollo2027.", "Desarrollo2027"],
   },
   {
     id: "usr-alan-sistemas",

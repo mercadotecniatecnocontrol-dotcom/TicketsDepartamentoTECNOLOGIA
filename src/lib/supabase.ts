@@ -43,6 +43,7 @@ export type TelefonoRow = {
   modelo: string;
   imei: string;
   observaciones: string;
+  equipoAnterior?: string;
   created_at?: string;
 };
 

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { canManageInventory } from "@/lib/auth";
 import AdminNav from "@/components/AdminNav";
+import initialTelefonosData from "../../../../data/telefonos.json";
 
 interface Telefono {
   id: string;
@@ -16,130 +17,10 @@ interface Telefono {
   modelo: string;
   imei: string;
   observaciones: "NUEVO" | "USADO" | "EN REPARACIÓN" | "BAJA";
+  equipoAnterior?: string;
 }
 
-const INITIAL_TELEFONOS: Telefono[] = [
-  {
-    id: "TEL-1",
-    usuario: "GARDEA GIRON OMAR RICARDO",
-    departamento: "CHIHUAHUA ALMACEN",
-    numero: "6143849069",
-    marca: "SAMSUNG",
-    modelo: "A57 5G",
-    imei: "357443195292272",
-    observaciones: "NUEVO"
-  },
-  {
-    id: "TEL-2",
-    usuario: "SOTO GARCIA CRUZ FRANCISCO",
-    departamento: "ALMACEN",
-    numero: "6142504774",
-    marca: "SAMSUNG",
-    modelo: "A57 5G",
-    imei: "357443195286316",
-    observaciones: "NUEVO"
-  },
-  {
-    id: "TEL-3",
-    usuario: "CONTRERAS NIDIA",
-    departamento: "ABASTECIMIENTO- ALMACEN",
-    numero: "6141635895",
-    marca: "SAMSUNG",
-    modelo: "A57 5G",
-    imei: "357443195288973",
-    observaciones: "NUEVO"
-  },
-  {
-    id: "TEL-4",
-    usuario: "BLANCO MUÑOZ CRISTINA LIZETH",
-    departamento: "GESTORIA",
-    numero: "6144545125",
-    marca: "IPHONE",
-    modelo: "11",
-    imei: "353979106874991",
-    observaciones: "USADO"
-  },
-  {
-    id: "TEL-5",
-    usuario: "CANO CORRAL HECCTOR ADRIAN",
-    departamento: "OPERACIONES",
-    numero: "6143429806",
-    marca: "SAMSUNG",
-    modelo: "A57 5G",
-    imei: "357443195291324",
-    observaciones: "NUEVO"
-  },
-  {
-    id: "TEL-6",
-    usuario: "ESCALANTE JARAMILLO ANA KAREN",
-    departamento: "GESTORIA",
-    numero: "6145941097",
-    marca: "SAMSUNG",
-    modelo: "A10S",
-    imei: "357079102388363",
-    observaciones: "USADO"
-  },
-  {
-    id: "TEL-7",
-    usuario: "JAIME RUEL LUNA ESPINOZA",
-    departamento: "OPERACIONES",
-    numero: "6142781803",
-    marca: "SAMSUNG",
-    modelo: "A57 5G",
-    imei: "337443195283602",
-    observaciones: "NUEVO"
-  },
-  {
-    id: "TEL-8",
-    usuario: "SAUL ISMAEL BARRAZA LUYA",
-    departamento: "OPERACIONES",
-    numero: "6141568460",
-    marca: "SAMSUNG",
-    modelo: "A57 5G",
-    imei: "357443195291274",
-    observaciones: "NUEVO"
-  },
-  {
-    id: "TEL-9",
-    usuario: "EVA ALEJANDRA ESPINOZA",
-    departamento: "FACTURACION",
-    numero: "6141414198",
-    marca: "OUKITEL",
-    modelo: "G1",
-    imei: "354964201551933",
-    observaciones: "USADO"
-  },
-  {
-    id: "TEL-10",
-    usuario: "KENIA GUZMAN",
-    departamento: "GESTORIA",
-    numero: "6142567708",
-    marca: "OUKITEL",
-    modelo: "G1",
-    imei: "354964201157939",
-    observaciones: "USADO"
-  },
-  {
-    id: "TEL-11",
-    usuario: "SERGIO CARMONA LAGUNA",
-    departamento: "OPERACIONES",
-    numero: "6143499380",
-    marca: "SAMSUNG",
-    modelo: "A57 5G",
-    imei: "357443195283487",
-    observaciones: "USADO"
-  },
-  {
-    id: "TEL-12",
-    usuario: "Josue Hernandez Prieto",
-    departamento: "OPERACIONES",
-    numero: "6141918610",
-    marca: "SAMSUNG",
-    modelo: "A57 5G",
-    imei: "357443195267258",
-    observaciones: "NUEVO"
-  }
-];
+const INITIAL_TELEFONOS: Telefono[] = initialTelefonosData as unknown as Telefono[];
 
 const INITIAL_FORM_DATA: Omit<Telefono, "id"> = {
   usuario: "",
@@ -207,7 +88,8 @@ export default function TelefonosDashboard() {
     imei: String(t?.imei || ""),
     observaciones: typeof t?.observaciones === "string" && ["NUEVO", "USADO", "EN REPARACIÓN", "BAJA"].includes(t.observaciones)
       ? (t.observaciones as Telefono["observaciones"])
-      : "NUEVO"
+      : "NUEVO",
+    equipoAnterior: t?.equipoAnterior || t?.equipo_anterior ? String(t.equipoAnterior || t.equipo_anterior) : undefined,
   });
 
   // Load from API & check query params
@@ -361,7 +243,8 @@ export default function TelefonosDashboard() {
         "MARCA",
         "MODELO",
         "IMEI",
-        "OBSERVACIONES"
+        "OBSERVACIONES",
+        "EQUIPO ANTERIOR"
       ];
 
       const csvRows = [headers.join(",")];
@@ -375,7 +258,8 @@ export default function TelefonosDashboard() {
           `"${(item.marca || "").replace(/"/g, '""')}"`,
           `"${(item.modelo || "").replace(/"/g, '""')}"`,
           `"${(item.imei || "").replace(/"/g, '""')}"`,
-          `"${(item.observaciones || "").replace(/"/g, '""')}"`
+          `"${(item.observaciones || "").replace(/"/g, '""')}"`,
+          `"${(item.equipoAnterior || "").replace(/"/g, '""')}"`
         ];
         csvRows.push(row.join(","));
       });
@@ -411,6 +295,7 @@ export default function TelefonosDashboard() {
     const userStr = String(item.usuario || "").toLowerCase();
     const modelStr = String(item.modelo || "").toLowerCase();
     const deptoStr = String(item.departamento || "").toLowerCase();
+    const anteriorStr = String(item.equipoAnterior || "").toLowerCase();
 
     const matchesSearch =
       !term ||
@@ -418,7 +303,8 @@ export default function TelefonosDashboard() {
       numStr.includes(term) ||
       modelStr.includes(term) ||
       imeiStr.includes(term) ||
-      deptoStr.includes(term);
+      deptoStr.includes(term) ||
+      anteriorStr.includes(term);
 
     const matchesObservacion = filterObservacion === "ALL" || item.observaciones === filterObservacion;
     const matchesDepto = filterDepto === "ALL" || item.departamento === filterDepto;
@@ -772,7 +658,16 @@ export default function TelefonosDashboard() {
                           }`}
                         >
                           <td className="px-5 py-3.5 font-mono text-[11px] text-[#37312E]/60 font-semibold">{tel.id}</td>
-                          <td className="px-5 py-3.5 font-medium text-[#37312E]">{tel.usuario}</td>
+                          <td className="px-5 py-3.5">
+                            <div className="flex flex-col">
+                              <span className="font-medium text-[#37312E]">{tel.usuario}</span>
+                              {tel.equipoAnterior && (
+                                <span className="text-[10px] text-[#37312E]/50 truncate max-w-xs" title={`Anterior: ${tel.equipoAnterior}`}>
+                                  Ant: {tel.equipoAnterior}
+                                </span>
+                              )}
+                            </div>
+                          </td>
                           <td className="px-5 py-3.5 text-[#37312E]/80">
                             <span className="bg-[#FAFAFA] border border-[#EAEAEA] px-2 py-0.5 rounded text-[11px]">
                               {tel.departamento}
@@ -1134,6 +1029,13 @@ export default function TelefonosDashboard() {
                 <span className="text-[#37312E]/60 block mb-1">Código IMEI:</span>
                 <p className="font-mono font-bold text-[#37312E] tracking-widest text-sm">{selectedTelefono.imei}</p>
               </div>
+
+              {selectedTelefono.equipoAnterior && (
+                <div className="bg-amber-50/60 p-3.5 rounded-lg border border-amber-200 text-xs">
+                  <span className="text-amber-800 font-semibold block mb-1">Equipo / Asignación Anterior:</span>
+                  <p className="font-mono text-amber-950 font-medium text-xs break-all">{selectedTelefono.equipoAnterior}</p>
+                </div>
+              )}
 
               <div className="pt-2 flex items-center justify-between border-t border-[#EAEAEA]">
                 <button
